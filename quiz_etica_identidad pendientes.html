@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen Tipo Test · Ética e Identidad Personal</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF9F5;--surface:#FFFFFF;--surface2:#F0EDE6;--surface3:#E5E0D5;
+  --text:#2D2B26;--text-muted:#8C8579;--border:#DDD6C8;
+  --accent:#D97757;--accent-dark:#B85B3F;--accent-soft:rgba(217,119,87,.08);
+  --gold:#B7791F;--gold-bg:rgba(183,121,31,.08);
+  --correct:#2F7D5B;--correct-bg:rgba(47,125,91,.1);
+  --wrong:#C53030;--wrong-bg:rgba(197,48,48,.1);
+  --info:#2B6CB0;--info-bg:rgba(43,108,176,.08);
+  --radius:12px;--shadow:0 1px 4px rgba(0,0,0,.06)
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;font-size:16px}
+.app{max-width:820px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.header{text-align:center;padding:2rem 0 1.8rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.phi{display:inline-block;font-family:'Instrument Serif',serif;font-size:2.4rem;color:var(--accent);line-height:1;margin-bottom:.4rem}
+.header h1{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:400;line-height:1.15;margin-bottom:.4rem}
+.header p{color:var(--text-muted);font-size:.92rem;font-weight:400}
+.header .ornament{color:var(--accent);font-size:1rem;margin:.5rem 0;letter-spacing:.5em}
+
+.login-screen{max-width:480px;margin:0 auto;text-align:center}
+.login-screen h2{font-family:'Instrument Serif',serif;font-size:1.8rem;font-weight:400;margin-bottom:.5rem}
+.login-screen>p{color:var(--text-muted);font-size:.92rem;margin-bottom:1.6rem}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem 1.8rem;text-align:left;box-shadow:var(--shadow)}
+.login-toggle{display:flex;border-radius:10px;background:var(--surface2);padding:4px;margin-bottom:1.5rem;gap:4px}
+.toggle-btn{flex:1;padding:.6rem;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;background:transparent;color:var(--text-muted);transition:all .2s}
+.toggle-btn.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);margin-bottom:.4rem}
+.field input,.field select{width:100%;padding:.78rem 1rem;background:var(--surface2);border:2px solid transparent;border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;transition:border-color .2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
+.field input::placeholder{color:var(--text-muted);opacity:.5}
+.field .hint{font-size:.73rem;color:var(--text-muted);margin-top:.3rem}
+.field .error-msg{font-size:.8rem;color:var(--wrong);margin-top:.3rem;display:none}
+
+.login-btn{width:100%;padding:.9rem;border:none;border-radius:10px;background:var(--accent);color:#fff;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s;margin-top:.3rem}
+.login-btn:hover{background:var(--accent-dark)}
+
+.progress-wrap{background:var(--surface2);border-radius:20px;height:8px;margin:1rem 0;overflow:hidden}
+.progress-bar{height:100%;border-radius:20px;background:var(--accent);transition:width .5s ease}
+.progress-info{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-muted);margin-bottom:1.2rem}
+
+.student-tag{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface);border:1px solid var(--border);padding:.35rem .85rem;border-radius:20px;font-size:.78rem;color:var(--text-muted);margin-bottom:.5rem}
+.student-tag .dot{width:6px;height:6px;background:var(--correct);border-radius:50%}
+
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem 1.8rem;box-shadow:var(--shadow);animation:fadeIn .4s ease;border-left:3px solid var(--accent)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.q-type{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:.3rem .85rem;border-radius:20px;margin-bottom:1rem;background:var(--accent-soft);color:var(--accent-dark)}
+.q-text{font-family:'Instrument Serif',serif;font-size:1.35rem;font-weight:400;line-height:1.35;margin-bottom:1.5rem}
+
+.options{display:flex;flex-direction:column;gap:.55rem}
+.option-btn{background:var(--surface2);border:2px solid transparent;border-radius:10px;padding:.9rem 1.1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.94rem;cursor:pointer;text-align:left;transition:all .2s;display:flex;align-items:center;gap:.8rem}
+.option-btn:hover:not(.disabled){border-color:var(--border);background:var(--surface3)}
+.option-btn .letter{flex-shrink:0;width:30px;height:30px;border-radius:7px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;font-family:'Instrument Serif',serif}
+.option-btn .opt-text{flex:1;line-height:1.4}
+.option-btn.correct{border-color:var(--correct);background:var(--correct-bg)}
+.option-btn.correct .letter{background:var(--correct);color:#fff}
+.option-btn.wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+.option-btn.wrong .letter{background:var(--wrong);color:#fff}
+.option-btn.disabled{cursor:default}
+.option-btn.disabled:not(.correct):not(.wrong){opacity:.55}
+
+.feedback{margin-top:1.1rem;padding:.95rem 1.1rem;border-radius:10px;font-size:.9rem;line-height:1.5;animation:fadeIn .3s ease}
+.feedback.fb-correct{background:var(--correct-bg);border-left:3px solid var(--correct)}
+.feedback.fb-wrong{background:var(--wrong-bg);border-left:3px solid var(--wrong)}
+.feedback strong{display:block;margin-bottom:.25rem;font-weight:700}
+
+.next-btn{display:none;margin-top:1.2rem;width:100%;padding:.9rem;border:none;border-radius:10px;background:var(--accent);color:#fff;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .2s}
+.next-btn:hover{background:var(--accent-dark)}
+
+.results{text-align:center;animation:fadeIn .5s ease}
+.results h2{font-family:'Instrument Serif',serif;font-size:2rem;font-weight:400;margin-bottom:.4rem}
+.score-circle{width:160px;height:160px;border-radius:50%;margin:1.3rem auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border:4px solid var(--correct);background:var(--surface)}
+.score-circle .big{font-family:'Instrument Serif',serif;font-size:3rem;line-height:1;font-weight:400}
+.score-circle .label{font-size:.74rem;color:var(--text-muted);margin-top:.2rem;letter-spacing:1px;text-transform:uppercase}
+.results-grade{font-family:'Instrument Serif',serif;font-size:1.4rem;font-weight:400}
+.results-details{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1.4rem 0}
+.result-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.8rem .5rem;box-shadow:var(--shadow)}
+.result-stat .num{font-family:'Instrument Serif',serif;font-size:1.7rem;font-weight:400;line-height:1}
+.result-stat .lbl{font-size:.68rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-top:.3rem}
+
+.restart-btn{margin-top:1.2rem;padding:.7rem 2rem;border:2px solid var(--border);border-radius:10px;background:transparent;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;transition:all .2s}
+.restart-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.sync-status{margin-top:.8rem;padding:.65rem 1.1rem;border-radius:8px;font-size:.84rem;font-weight:500;display:inline-block}
+.sync-ok{background:var(--correct-bg);color:var(--correct)}
+.sync-fail{background:var(--wrong-bg);color:var(--wrong)}
+.sync-pending{background:var(--gold-bg);color:var(--gold)}
+
+.ranking-section{margin-top:2rem;text-align:left;animation:fadeIn .4s ease}
+.ranking-section h3{font-family:'Instrument Serif',serif;font-size:1.5rem;font-weight:400;margin-bottom:.6rem;text-align:center}
+.ranking-section .panel-sub{text-align:center;font-size:.88rem;color:var(--text-muted);margin-bottom:1rem}
+.ranking-table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.ranking-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.ranking-table th{background:var(--surface2);padding:.75rem .85rem;text-align:left;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);border-bottom:2px solid var(--border)}
+.ranking-table td{padding:.7rem .85rem;border-bottom:1px solid var(--surface2)}
+.ranking-table tr:last-child td{border-bottom:none}
+.ranking-table .rank-pos{font-weight:700;color:var(--accent);width:32px;text-align:center;font-family:'Instrument Serif',serif;font-size:1rem}
+.ranking-table .rank-score{font-weight:700}
+.rank-gold{color:#B7791F}
+.rank-silver{color:#718096}
+.rank-bronze{color:#C05621}
+
+.excel-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.75rem 1.5rem;border:2px solid var(--correct);border-radius:10px;background:transparent;color:var(--correct);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.excel-btn:hover{background:var(--correct);color:#fff}
+
+.review-section{margin-top:1.8rem;text-align:left}
+.review-section h3{font-family:'Instrument Serif',serif;font-size:1.4rem;font-weight:400;margin-bottom:.8rem;text-align:center}
+.review-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.05rem;margin-bottom:.5rem;border-left:3px solid var(--text-muted)}
+.review-item.rev-correct{border-left-color:var(--correct)}
+.review-item.rev-wrong{border-left-color:var(--wrong)}
+.review-item .rev-q{font-weight:600;font-size:.88rem;margin-bottom:.35rem;line-height:1.4}
+.review-item .rev-detail{font-size:.82rem;color:var(--text-muted);line-height:1.5}
+.review-item .rev-detail .ok{color:var(--correct);font-weight:600}
+.review-item .rev-detail .ko{color:var(--wrong);font-weight:600}
+.review-item .rev-detail .exp{display:block;margin-top:.3rem;color:var(--text);font-style:italic}
+
+.footer{text-align:center;margin-top:2.8rem;padding-top:1.5rem;border-top:1px solid var(--border);font-size:.78rem;color:var(--text-muted)}
+.footer .phi-small{font-family:'Instrument Serif',serif;color:var(--accent);font-size:1.2rem;display:block;margin-bottom:.3rem}
+
+@media(max-width:560px){
+  .question-card{padding:1.4rem 1.1rem}
+  .login-box{padding:1.5rem 1.2rem}
+  .results-details{grid-template-columns:repeat(2,1fr)}
+  .ranking-table{font-size:.78rem}
+  .ranking-table th,.ranking-table td{padding:.5rem .55rem}
+  .q-text{font-size:1.18rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <span class="phi">φ</span>
+  <h1>Ética e Identidad Personal</h1>
+  <div class="ornament">· · ·</div>
+  <p>Examen tipo test · 40 preguntas · Filosofía · IES Alquipir</p>
+</div>
+<div id="content"></div>
+<div class="footer">
+  <span class="phi-small">φ</span>
+  Filosofía · IES Alquipir · Calasparra
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ╔══════════════════════════════════════════════════════════════╗
+// ║  CONFIGURA AQUÍ TU URL DE GOOGLE APPS SCRIPT                ║
+// ║  Pega entre las comillas la URL que termina en /exec        ║
+// ╚══════════════════════════════════════════════════════════════╝
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzD3PrdYYDbuFGfhkGsQ9oeJXiSHc1uVR3O4crSSnw3hv9qpdjrE-GjG0rzStvVG5zZ/exec';
+
+const TEACHER_PASS = '23802380';
+const STORAGE_KEY = 'quiz_etica_identidad_v1';
+
+// ═══════════════════════════════════════════════════════════════
+//  BANCO DE PREGUNTAS — BLOQUE 1: IDENTIDAD PERSONAL Y VIDA AFECTIVA
+//                       BLOQUE 2: LA REFLEXIÓN ÉTICA
+// ═══════════════════════════════════════════════════════════════
+const Q = [
+
+  // ── BLOQUE 1: ¿QUÉ ES LA ÉTICA? ──
+  {q:'¿Cuál es la diferencia fundamental entre ética y moral?',
+   o:['Son términos completamente sinónimos sin ninguna diferencia',
+      'La moral es el conjunto de normas y valores adoptados por una comunidad; la ética es la reflexión filosófica sobre esos valores',
+      'La ética son las normas concretas de una sociedad y la moral es la reflexión teórica',
+      'La moral proviene del griego "ethos" y la ética del latín "mos"'],
+   c:1,e:'La moral designa las normas y costumbres heredadas culturalmente; la ética es la disciplina filosófica que reflexiona sobre esas normas, cuestionando su validez, universalidad y coherencia.'},
+
+  {q:'¿De qué idioma y con qué significado procede etimológicamente la palabra "ética"?',
+   o:['Del latín "mos", que significa costumbre',
+      'Del árabe "akhlaq", que significa virtud',
+      'Del griego "ethos", que significa carácter o modo de ser',
+      'Del latín "ethica", que significa norma'],
+   c:2,e:'La palabra "ética" proviene del griego "ethos", que significa carácter o modo de ser. Por su parte, "moral" deriva del latín "mos", referido a las costumbres.'},
+
+  {q:'Según los apuntes, la ética trata de orientarnos sobre cómo hemos de vivir para:',
+   o:['Acumular la mayor cantidad posible de riqueza material',
+      'Obedecer sin cuestionarlas las normas de nuestra sociedad',
+      'Vivir bien, siendo un pilar esencial para enfrentar los grandes desafíos de la humanidad',
+      'Alcanzar la fama y el reconocimiento social'],
+   c:2,e:'La ética busca orientarnos acerca de cómo hemos de vivir para vivir bien, y por eso se considera un pilar esencial para enfrentar los grandes desafíos de la humanidad como la discriminación, la pobreza o la crisis medioambiental.'},
+
+  {q:'¿Cuál de las siguientes es una pregunta fundamental que se plantea la ética?',
+   o:['¿Cómo maximizar los beneficios económicos de una empresa?',
+      '¿Son universales los principios morales o son relativos a culturas y épocas?',
+      '¿Cuáles son las leyes físicas que rigen el universo?',
+      '¿Cuánto debe durar un gobierno democrático?'],
+   c:1,e:'La ética se pregunta, entre otras cosas, si los principios morales son universales o relativos a culturas, épocas e individuos. Este es el debate central entre el relativismo moral y el universalismo ético.'},
+
+  // ── BLOQUE 1: GRANDES DESAFÍOS ──
+  {q:'Yuval Noah Harari señala que la tecnología CRISPR plantea dilemas éticos relacionados con:',
+   o:['La forma en que los humanos se comunican por redes sociales',
+      'La manipulación genética de embriones, que podría crear desigualdades al seleccionar rasgos físicos o mentales',
+      'El acceso desigual a los teléfonos inteligentes',
+      'La velocidad de las conexiones a internet en países en desarrollo'],
+   c:1,e:'La tecnología CRISPR permite editar el genoma humano, lo que abre la puerta a modificar embriones para prevenir enfermedades pero también para seleccionar características no médicas, generando profundas desigualdades sociales.'},
+
+  {q:'¿Qué solución propone Harari para mitigar los efectos negativos de la automatización sobre el empleo?',
+   o:['Prohibir el uso de robots en todas las industrias',
+      'Aumentar el número de horas de trabajo obligatorio',
+      'La renta básica universal como compensación a quienes pierdan sus empleos',
+      'Volver a una economía exclusivamente agraria'],
+   c:2,e:'Harari ha sugerido la renta básica universal —una compensación económica para las personas que han perdido sus trabajos debido a la automatización— como un posible enfoque para mitigar los efectos negativos de este cambio tecnológico.'},
+
+  {q:'La "modernidad líquida" es un concepto acuñado por:',
+   o:['Yuval Noah Harari','Ulrich Beck','Zygmunt Bauman','Karl Marx'],
+   c:2,e:'Zygmunt Bauman describe la "modernidad líquida" como un estado donde las estructuras sociales y morales se han vuelto fluidas e inestables, lo que genera incertidumbre y ansiedad en las relaciones humanas y los valores.'},
+
+  {q:'Según Bauman, ¿cuál de estos ámbitos es un ejemplo de la "modernidad líquida"?',
+   o:['El trabajo, donde la estabilidad laboral a largo plazo ha dejado de ser habitual',
+      'La física cuántica, que estudia el comportamiento de partículas subatómicas',
+      'La agricultura tradicional, que mantiene sus métodos inalterados',
+      'La arquitectura clásica griega, que sigue siendo un referente universal'],
+   c:0,e:'El trabajo es uno de los ejemplos de Bauman: la idea de un empleo estable y a largo plazo ha cambiado hacia trabajos temporales y "gig economy", lo que genera ansiedad e incertidumbre sobre el futuro.'},
+
+  {q:'Ulrich Beck, en su teoría de la "sociedad del riesgo", sostiene que los riesgos contemporáneos son:',
+   o:['Menores que en el pasado gracias a la tecnología',
+      'Locales y afectan solo a los países más pobres',
+      'Más impredecibles y globales, afectando tanto a ricos como a pobres',
+      'Consecuencia únicamente de catástrofes naturales'],
+   c:2,e:'Beck subraya que los riesgos globales actuales —como el colapso ecológico o las crisis financieras— son más impredecibles y globales que antes, y afectan indistintamente a ricos y pobres, lo que exige una ética global.'},
+
+  // ── BLOQUE 1: CONVIVENCIA SOCIAL Y AUTONOMÍA MORAL ──
+  {q:'¿Cuál de los siguientes NO es uno de los valores universales destacados en los apuntes para una convivencia social justa?',
+   o:['Respeto','Tolerancia','Competitividad','Empatía'],
+   c:2,e:'Los valores destacados para la convivencia social son: respeto, solidaridad, justicia, responsabilidad, tolerancia y empatía. La competitividad no figura entre ellos.'},
+
+  {q:'La autonomía moral consiste en:',
+   o:['Seguir sin cuestionarlas las normas impuestas por la sociedad o la tradición',
+      'La capacidad del individuo de tomar decisiones éticas por sí mismo, reflexionando críticamente sobre los valores que ha interiorizado',
+      'Obedecer siempre a la autoridad política',
+      'Actuar guiado exclusivamente por los instintos biológicos'],
+   c:1,e:'La autonomía moral es la capacidad de un individuo para tomar decisiones éticas por sí mismo, sin estar influenciado por presiones externas. Se alcanza cuando se reflexiona críticamente sobre los valores internalizados.'},
+
+  {q:'Un ejemplo de pensamiento crítico aplicado a la ética sería:',
+   o:['Aceptar sin más todas las tradiciones culturales por el mero hecho de ser tradicionales',
+      'El cuestionamiento del racismo institucionalizado, desafiando estructuras aceptadas sin reflexión',
+      'Repetir los prejuicios sociales más extendidos sin analizarlos',
+      'Renunciar a toda reflexión filosófica y actuar solo por instinto'],
+   c:1,e:'El cuestionamiento del racismo institucionalizado es un ejemplo claro de pensamiento crítico: a través de la reflexión filosófica, pueden desafiarse y reformarse estructuras injustas que la mayoría acepta sin cuestionarlas.'},
+
+  {q:'¿Qué son los prejuicios sociales según los apuntes?',
+   o:['Conclusiones basadas en un análisis riguroso y empírico de la realidad',
+      'Normas morales aceptadas universalmente por toda la humanidad',
+      'Creencias preconcebidas e irracionales que tienden a marginar o discriminar a ciertos grupos',
+      'Valores éticos fundamentales para la convivencia'],
+   c:2,e:'Los prejuicios sociales son creencias preconcebidas y actitudes irracionales que se forman sin base real. No son fruto de razonamiento crítico, sino de la repetición de estereotipos impuestos por la cultura dominante.'},
+
+  // ── BLOQUE 1: NATURALEZA HUMANA E INSTINTOS ──
+  {q:'¿Cuál de estas cualidades NO se menciona en los apuntes como atributo de la naturaleza humana común a todos los seres humanos?',
+   o:['Racionalidad','Libertad','Inmortalidad','Dignidad'],
+   c:2,e:'Los atributos de la naturaleza humana mencionados son: racionalidad, libertad, dignidad, moralidad y sociabilidad. La inmortalidad no aparece como característica natural del ser humano.'},
+
+  {q:'La dignidad humana se define en los apuntes como:',
+   o:['Un privilegio que solo tienen quienes demuestran sus méritos',
+      'El valor intrínseco que posee todo ser humano por el mero hecho de serlo, independientemente de sus diferencias',
+      'Una condición que se gana con el esfuerzo a lo largo de la vida',
+      'La capacidad intelectual que distingue al ser humano del resto de animales'],
+   c:1,e:'La dignidad es el valor intrínseco e inalienable que tiene todo ser humano por el simple hecho de serlo, independientemente de cualquier diferencia. Es un valor absoluto que nadie puede negar.'},
+
+  {q:'En el ser humano, los instintos se definen como:',
+   o:['Comportamientos aprendidos exclusivamente a través de la educación formal',
+      'Comportamientos innatos, automáticos y universales con base biológica, orientados a la supervivencia',
+      'Decisiones racionales tomadas con plena conciencia',
+      'Normas morales heredadas culturalmente'],
+   c:1,e:'En el ser humano, los instintos son comportamientos innatos, automáticos y universales de base biológica, orientados a la supervivencia y la adaptación al entorno, aunque la razón y la moral pueden trascenderlos.'},
+
+  {q:'¿Qué reflexión filosófica ilustra la película "Viven" según los apuntes?',
+   o:['Que los instintos siempre prevalecen sobre la razón en situaciones extremas',
+      'Que la razón es innecesaria cuando la vida está en peligro',
+      'La tensión entre instinto de supervivencia, razón y moralidad: somos agentes racionales y morales incluso en situaciones límite',
+      'Que la sociedad siempre legitima cualquier acción en caso de supervivencia'],
+   c:2,e:'"Viven" ilustra la tensión entre instinto, razón y moral: los supervivientes recurren al canibalismo por necesidad biológica pero buscan consenso social para legitimarlo, lo que muestra que seguimos siendo agentes morales incluso en situaciones extremas.'},
+
+  // ── BLOQUE 1: SÓCRATES ──
+  {q:'¿Cuál es la idea central de Sócrates sobre el cuidado del alma?',
+   o:['Que lo más importante en la vida es acumular riqueza y bienes materiales',
+      'Que el cuerpo es más importante que el alma porque es lo que percibimos',
+      'Que el alma es la parte más valiosa del ser humano; cuidarla implica buscar el conocimiento, la virtud y el autoconocimiento',
+      'Que la fama y el reconocimiento social son los objetivos principales de la existencia'],
+   c:2,e:'Sócrates sostiene que "no es el cuerpo ni las riquezas las que hacen buena o mala a una persona, sino el alma". Cuidar el alma implica la búsqueda del conocimiento, la virtud (areté) y el autoconocimiento ("Conócete a ti mismo").'},
+
+  {q:'La famosa frase socrática "una vida no examinada no merece ser vivida" significa que:',
+   o:['Solo merece vivir quien alcanza el éxito económico',
+      'El cuestionamiento constante de las propias creencias, acciones y motivaciones es imprescindible para vivir bien',
+      'Es mejor no reflexionar sobre la propia vida para evitar la angustia',
+      'La vida solo tiene valor cuando se vive en comunidad'],
+   c:1,e:'Para Sócrates, el cuidado del alma exige un examen moral continuo. Quien no reflexiona críticamente sobre sus creencias y acciones vive de manera equivocada, descuidando su alma por ignorancia o vicios.'},
+
+  // ── BLOQUE 1: IDENTIDAD PERSONAL Y EDUCACIÓN EMOCIONAL ──
+  {q:'Según los apuntes, la identidad personal:',
+   o:['Es algo fijo e inmutable que no cambia a lo largo de la vida',
+      'Está determinada exclusivamente por los genes heredados de los progenitores',
+      'Va cambiando a lo largo de la vida en función de experiencias, aprendizajes, relaciones e ideas',
+      'Se forma únicamente durante la infancia y permanece estable desde entonces'],
+   c:2,e:'La identidad personal no es algo fijo, sino que va cambiando de acuerdo con nuestras experiencias vitales, nuevos aprendizajes, relaciones y cambios en nuestras ideas y creencias a lo largo de toda la vida.'},
+
+  {q:'¿Cuál es el objetivo de la educación emocional según los apuntes?',
+   o:['Reprimir y suprimir las emociones para actuar siempre de manera racional',
+      'Desarrollar competencias para identificar, expresar y gestionar las emociones de forma adecuada, afrontando mejor los retos de la vida',
+      'Eliminar las emociones negativas como la tristeza o la ira',
+      'Conseguir que todas las personas sientan exactamente las mismas emociones'],
+   c:1,e:'La educación emocional permite aprender a identificar, expresar y gestionar los sentimientos de forma adecuada —no reprimirlos— para desarrollar competencias que ayuden a afrontar conflictos y mejorar las relaciones interpersonales.'},
+
+  {q:'En cuanto a la autoestima, los apuntes señalan que las personas con autoestima baja:',
+   o:['Se caracterizan por ser egoístas y narcisistas',
+      'Tienen exceso de confianza y practican conductas temerarias',
+      'Son inseguras, se culpabilizan por todo y pueden sufrir aislamiento, ansiedad o depresión',
+      'Siempre se muestran agresivas con los demás'],
+   c:2,e:'Las personas con autoestima baja son inseguras, no se atreven a afrontar retos y en sus relaciones pueden comportarse de forma tímida o agresiva, lo que puede causar problemas físicos y psicológicos: aislamiento, ansiedad, depresión o conductas autolesivas.'},
+
+  {q:'¿Qué valores deben regir las relaciones afectivas para que sean sanas, según los apuntes?',
+   o:['La dominación y el control del otro para garantizar la estabilidad',
+      'La igualdad y el respeto mutuo, tratando al otro como un fin y nunca como un medio',
+      'La dependencia emocional total entre los miembros de la pareja',
+      'La competición por ver quién ejerce más poder en la relación'],
+   c:1,e:'Las relaciones afectivas sanas deben basarse en la igualdad y el respeto mutuo, reconociendo las cualidades del otro y tratándolo como un fin en sí mismo. Las relaciones basadas en la dominación suelen derivar en maltrato.'},
+
+  // ── BLOQUE 1: EDUCACIÓN AFECTIVO-SEXUAL ──
+  {q:'¿Cuál de estos es un objetivo de la educación afectivo-sexual según los apuntes?',
+   o:['Promover exclusivamente la sexualidad heterosexual como modelo único',
+      'Contribuir a la erradicación de la violencia de género y fomentar relaciones basadas en la igualdad',
+      'Evitar que los jóvenes hablen de sexualidad en el ámbito escolar',
+      'Restringir la educación sexual a los aspectos puramente biológicos'],
+   c:1,e:'Entre los objetivos de la educación sexual se encuentran: proporcionar formación libre de estereotipos sexistas, contribuir a erradicar la violencia de género, prevenir embarazos no deseados y fomentar actitudes de normalización de la sexualidad.'},
+
+  {q:'El concepto de "diversidad sexual" defiende que:',
+   o:['La heterosexualidad es la única orientación sexual natural y válida',
+      'La sexualidad es algo fijo e inmutable desde el nacimiento',
+      'Existen diversas formas de expresar los sentimientos y la sexualidad, siendo esta independiente del sexo y del género',
+      'La orientación sexual depende exclusivamente de factores culturales'],
+   c:2,e:'La diversidad sexual cuestiona la idea de que hay una única manera de ejercer la sexualidad y defiende que esta es independiente del sexo y del género, incluyendo orientaciones como la heterosexualidad, homosexualidad, bisexualidad y pansexualidad.'},
+
+  // ── BLOQUE 2: ÉTICA COMO GUÍA ──
+  {q:'En el Bloque 2, la ética se compara con una "brújula" porque:',
+   o:['Nos marca siempre el norte geográfico de manera literal',
+      'Nos permite caminar con paso firme por la vida y plantearnos si los valores que guían nuestra conducta son válidos o no',
+      'Nos dice exactamente qué decisión tomar en cada situación concreta',
+      'Nos obliga a seguir las normas de nuestra sociedad sin cuestionarlas'],
+   c:1,e:'La ética se describe como una brújula porque, al igual que esta nos orienta en el espacio, la reflexión ética nos permite orientarnos en la vida y plantearnos si las normas y valores que guían nuestra conducta son válidos.'},
+
+  {q:'La bioética es una subdisciplina de la ética aplicada que reflexiona sobre temas como:',
+   o:['Las normas fiscales de las empresas multinacionales',
+      'El aborto inducido, la eutanasia y la clonación',
+      'Los derechos de los consumidores en el mercado',
+      'Las leyes electorales de los sistemas democráticos'],
+   c:1,e:'La bioética reflexiona sobre temas como el aborto inducido, la eutanasia y la clonación. La ética aplicada se diversifica en subdisciplinas como la bioética, la ética profesional, la ética ambiental o la ética de la comunicación.'},
+
+  // ── BLOQUE 2: AUTONOMÍA Y HETERONOMÍA ──
+  {q:'Una persona es heterónoma moralmente cuando:',
+   o:['Define sus propios criterios racionales y actúa conforme a su conciencia',
+      'Su voluntad se guía por el instinto, la tradición, la autoridad ajena, los premios o los castigos externos',
+      'Reflexiona críticamente sobre los valores que ha interiorizado',
+      'Rechaza todas las normas sociales por principio'],
+   c:1,e:'La heteronomía moral implica que la voluntad de la persona no es propia: se guía por los dictados del instinto, la tradición, la autoridad de otros, o la búsqueda de premios y la evitación de castigos, sin reflexión crítica propia.'},
+
+  {q:'¿Qué caracteriza a la persona autónoma moralmente?',
+   o:['Que siempre actúa de manera egoísta sin importarle los demás',
+      'Que toma sus decisiones libremente, aplicando criterios racionales propios y argumentando sus juicios de valor',
+      'Que obedece sin cuestionar las leyes del Estado',
+      'Que rechaza cualquier tipo de norma moral'],
+   c:1,e:'La persona autónoma toma decisiones libremente, define y aplica criterios racionales propios que orientan su conducta, y argumenta sus opiniones sin depender de factores externos como el poder, los premios o la fama.'},
+
+  // ── BLOQUE 2: TEORÍAS ÉTICAS ──
+  {q:'Según el eudemonismo aristotélico, ¿cuál es el fin último de todas las acciones humanas?',
+   o:['La acumulación de riqueza y bienes materiales',
+      'La obediencia a las leyes divinas',
+      'La felicidad ("eudaimonia"), alcanzada mediante la virtud y el ejercicio de la razón',
+      'El placer sensorial inmediato'],
+   c:2,e:'Para Aristóteles, todos los seres naturales tienden a un fin. El fin último de los seres humanos es la felicidad ("eudaimonia"), que consiste en perfeccionarse como ser humano ejercitando la razón y actuando de manera virtuosa.'},
+
+  {q:'La virtud, según Aristóteles, se define como:',
+   o:['La obediencia total a las normas sociales sin cuestionarlas',
+      'El término medio entre dos extremos viciosos (por exceso o por defecto), un modo habitual de actuar prudentemente',
+      'La búsqueda del máximo placer posible',
+      'La acumulación del mayor conocimiento teórico posible'],
+   c:1,e:'Según Aristóteles, obrar de forma virtuosa o prudente consiste en un modo habitual de actuar que evita las opciones viciosas, ya sean por exceso o por defecto. La virtud es el justo término medio entre dos extremos.'},
+
+  // ── BLOQUE 2: UNIVERSALISMO Y KANT ──
+  {q:'El universalismo moral defiende que:',
+   o:['Cada cultura tiene sus propios criterios morales que no pueden compararse entre sí',
+      'Los principios morales dependen del individuo y no pueden generalizarse',
+      'Existen criterios morales universales admitidos por todas las personas, independientemente de su cultura o raza',
+      'Solo la religión puede fundamentar principios morales válidos'],
+   c:2,e:'El universalismo moral afirma la existencia de criterios universales para distinguir las acciones buenas de las malas, admitidos por todas las personas independientemente de su cultura, raza, sexo o religión.'},
+
+  {q:'El imperativo categórico de Kant establece que debes:',
+   o:['"Obra de tal manera que lo que hagas quieras que se convierta en ley universal"',
+      '"Busca siempre tu propio beneficio por encima del de los demás"',
+      '"Obedece las normas de tu sociedad sin cuestionarlas"',
+      '"Actúa para conseguir el máximo placer posible"'],
+   c:0,e:'El imperativo categórico kantiano dice: "Obra de tal manera que lo que hagas quieras que se convierta en ley universal". Es decir, lo que hagas debería poder ser deseado para todas las personas.'},
+
+  {q:'Para Kant, el valor moral de una acción reside únicamente en:',
+   o:['Los resultados positivos que produce para la mayoría',
+      'El placer que proporciona al agente que la realiza',
+      'El principio o máxima interior por el cual se realiza, es decir, la buena voluntad y el deber',
+      'El reconocimiento social que obtiene quien la lleva a cabo'],
+   c:2,e:'La ética kantiana es deontológica: el valor moral de cualquier acción reside única y exclusivamente en el principio interior (la máxima) por el cual se realiza. Solo tienen valor moral las acciones realizadas por buena voluntad, por deber.'},
+
+  {q:'Una de las formulaciones del imperativo categórico de Kant indica que debemos:',
+   o:['Usar a las personas como medios para alcanzar nuestros fines',
+      'Usar la humanidad, tanto en nuestra persona como en la de cualquier otro, siempre como un fin y nunca como un medio',
+      'Buscar exclusivamente nuestro bienestar personal',
+      'Obedecer siempre a la autoridad legítimamente constituida'],
+   c:1,e:'Kant formula el imperativo categórico también así: "Obra de tal modo que uses la humanidad, tanto en tu persona como en la de cualquier otro, siempre como un fin y nunca como un medio". Cada persona tiene un valor absoluto.'},
+
+  // ── BLOQUE 2: OBJECIÓN DE CONCIENCIA Y DESOBEDIENCIA CIVIL ──
+  {q:'La objeción de conciencia es:',
+   o:['Una forma de protesta pública con finalidad política para cambiar las leyes',
+      'La negativa de un individuo a obedecer una ley porque entra en conflicto con sus convicciones ideológicas, morales o religiosas, sin pretender modificar dicha ley',
+      'Una declaración de guerra contra el Estado',
+      'Un acto de rebeldía violenta contra las instituciones'],
+   c:1,e:'La objeción de conciencia supone que una persona se niega a obedecer lo que establece una ley porque entra en conflicto con sus convicciones ideológicas, morales o religiosas, sin pretender en ningún momento la modificación o derogación de esa ley.'},
+
+  {q:'¿Cuál es la diferencia principal entre la objeción de conciencia y la desobediencia civil?',
+   o:['La desobediencia civil es siempre violenta; la objeción de conciencia nunca lo es',
+      'La objeción de conciencia tiene finalidad política de cambiar leyes injustas; la desobediencia civil no',
+      'La desobediencia civil tiene una finalidad política: incumplir normas para lograr su modificación por considerarlas injustas; la objeción de conciencia carece de esa finalidad',
+      'No existe ninguna diferencia entre ambos conceptos'],
+   c:2,e:'La desobediencia civil sí tiene finalidad política: incumplir normas legales para lograr su modificación por considerarlas injustas. Se trata de una acción pública, pacífica y no violenta. La objeción de conciencia, en cambio, es individual y no busca cambiar la ley.'},
+
+  {q:'¿Cuál de estos sería un ejemplo de objeción de conciencia según los apuntes?',
+   o:['Una huelga general convocada por los sindicatos para mejorar los salarios',
+      'Una manifestación masiva para reformar la Constitución',
+      'El rechazo de personal sanitario a realizar abortos por sus creencias religiosas',
+      'Una revolución armada para derrocar al gobierno'],
+   c:2,e:'El rechazo de personal sanitario a practicar abortos por razones religiosas es un ejemplo de objeción de conciencia: el profesional se niega a cumplir una obligación legal por motivos de conciencia, sin pretender cambiar la ley.'},
+
+  // ── BLOQUE 2: LEGALIDAD Y LEGITIMIDAD ──
+  {q:'¿Cuál es la diferencia entre lo "legal" y lo "legítimo"?',
+   o:['Son sinónimos: todo lo legal es siempre legítimo',
+      'Legal es lo permitido por la ley; legítimo es lo que además es justo, añadiendo una consideración ética',
+      'Lo legítimo es lo que aprueba la mayoría; lo legal solo lo que aprueban los jueces',
+      'Lo legal es siempre justo; lo legítimo puede ser injusto'],
+   c:1,e:'Legal es todo comportamiento permitido o refrendado por una ley. Legítimo implica que un acto no solo se ajusta a la ley sino que además es justo, añadiendo una consideración ética. No todo lo legal es legítimo ni viceversa.'},
+
+  {q:'¿Cuál de estos ejemplos ilustra mejor que "no todo lo legal es legítimo"?',
+   o:['Que sea legal y legítimo pagar impuestos en un Estado democrático',
+      'Que en algunos países sea legal la pena de muerte, aunque para muchos no sea legítima (justa)',
+      'Que sea ilegal y también ilegítimo robar',
+      'Que sea legal y legítimo el derecho a la educación'],
+   c:1,e:'La pena de muerte es legal en algunos países pero, para la mayoría de personas, no es legítima (justa). Este ejemplo muestra perfectamente que lo legal y lo legítimo no coinciden siempre.'},
+
+  // ── PREGUNTA INTEGRADORA ──
+  {q:'¿Qué tienen en común la ética kantiana del deber y el universalismo moral?',
+   o:['Ambos defienden que la moral es relativa a cada cultura y no puede generalizarse',
+      'Ambos buscan principios morales racionales que puedan aplicarse a todas las personas, más allá de los deseos o intereses particulares',
+      'Ambos sostienen que lo único que importa son las consecuencias de las acciones',
+      'Ambos rechazan la razón como fundamento de la moral'],
+   c:1,e:'Tanto Kant como el universalismo moral buscan principios éticos racionales y universales. El imperativo categórico kantiano es el ejemplo más claro de fundamentación universalista: lo que hagas debe poder convertirse en ley universal para todos.'},
+
+  {q:'¿Cuál de los siguientes autores defendería que actuar con buena intención pero causando daño sigue siendo inmoral bajo cualquier circunstancia?',
+   o:['Un filósofo consecuencialista, que valora solo los resultados',
+      'Aristóteles, que mide la virtud por el término medio',
+      'Kant, cuya ética deontológica juzga las acciones por el principio que las guía, no por sus consecuencias',
+      'Harari, que analiza los desafíos tecnológicos del futuro'],
+   c:2,e:'Kant, desde su ética deontológica, sostiene que el valor moral de una acción reside en el principio que la guía, no en sus consecuencias. Una acción realizada con buena intención pero contraria al deber sigue siendo moralmente reprobable para él.'}
+
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  FUNCIONES DE ALMACENAMIENTO LOCAL
+// ═══════════════════════════════════════════════════════════════
+function getResults(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return[]}}
+function saveResult(e){const r=getResults();r.push(e);localStorage.setItem(STORAGE_KEY,JSON.stringify(r))}
+
+// ═══════════════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════════════
+let stu = {name:'',email:'',curso:''};
+let qs = [], cur = 0, sc = 0, tp = 0, lg = [];
+const ct = document.getElementById('content');
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+// ═══════════════════════════════════════════════════════════════
+//  PANTALLA DE LOGIN
+// ═══════════════════════════════════════════════════════════════
+function showLogin(mode){
+  mode = mode || 'alumno';
+  ct.innerHTML = `
+    <div class="login-screen">
+      <h2>${mode==='alumno'?'Identificación del alumno/a':'Acceso del profesor'}</h2>
+      <p>${mode==='alumno'?'Introduce tus datos para comenzar el examen.':'Introduce la contraseña.'}</p>
+      <div class="login-box">
+        <div class="login-toggle">
+          <button class="toggle-btn ${mode==='alumno'?'active':''}" onclick="showLogin('alumno')">Alumno/a</button>
+          <button class="toggle-btn ${mode==='profesor'?'active':''}" onclick="showLogin('profesor')">Profesor</button>
+        </div>
+        <div id="lf">${mode==='alumno'?studentForm():teacherForm()}</div>
+      </div>
+    </div>`;
+  const f = document.querySelector('#lf input');
+  if(f) setTimeout(()=>f.focus(),80);
+}
+
+function studentForm(){
+  return `
+    <div class="field">
+      <label>Nombre completo</label>
+      <input type="text" id="in" placeholder="Ej: María López García">
+      <div class="error-msg" id="en">Introduce tu nombre completo</div>
+    </div>
+    <div class="field">
+      <label>Correo corporativo</label>
+      <input type="email" id="ie" placeholder="tucorreo@murciaeduca.es">
+      <div class="hint">@murciaeduca.es · @alu.murciaeduca.es · @alu365.murciaeduca.es</div>
+      <div class="error-msg" id="ee">Correo no válido</div>
+    </div>
+    <div class="field">
+      <label>Curso</label>
+      <select id="ic">
+        <option value="">— Selecciona —</option>
+        <option>4º ESO A</option>
+        <option>4º ESO B</option>
+        <option>4º ESO C</option>
+        <option>1º Bachillerato</option>
+        <option>Otro</option>
+      </select>
+      <div class="error-msg" id="ec">Selecciona tu curso</div>
+    </div>
+    <button class="login-btn" onclick="doStudentLogin()">Comenzar el examen →</button>`;
+}
+
+function teacherForm(){
+  return `
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="ip" placeholder="Contraseña" onkeydown="if(event.key==='Enter')doTeacherLogin()">
+      <div class="error-msg" id="ep">Contraseña incorrecta</div>
+    </div>
+    <button class="login-btn" onclick="doTeacherLogin()">Acceder al panel →</button>`;
+}
+
+function doStudentLogin(){
+  const n = document.getElementById('in').value.trim();
+  const e = document.getElementById('ie').value.trim().toLowerCase();
+  const c = document.getElementById('ic').value;
+  let valid = 1;
+  if(!n || n.length < 3){document.getElementById('en').style.display='block';valid=0}
+  else document.getElementById('en').style.display='none';
+  if(!/^[^\s@]+@(alu365\.|alu\.)?murciaeduca\.es$/.test(e)){document.getElementById('ee').style.display='block';valid=0}
+  else document.getElementById('ee').style.display='none';
+  if(!c){document.getElementById('ec').style.display='block';valid=0}
+  else document.getElementById('ec').style.display='none';
+  if(!valid) return;
+  stu = {name:n, email:e, curso:c};
+  qs = shuffle(Q);
+  cur = 0; sc = 0; tp = 0; lg = [];
+  showQuestion();
+}
+
+function doTeacherLogin(){
+  const v = document.getElementById('ip').value;
+  if(v === TEACHER_PASS) showTeacherPanel();
+  else document.getElementById('ep').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MOSTRAR PREGUNTA
+// ═══════════════════════════════════════════════════════════════
+function showQuestion(){
+  if(cur >= qs.length){finish();return}
+  const q = qs[cur];
+  const pct = (cur/qs.length*100).toFixed(0);
+  const opts = q.o.map((text,i) => ({text, isCorrect: i === q.c}));
+  const shuffled = shuffle(opts);
+  qs[cur]._shuffled = shuffled;
+
+  const optsHTML = shuffled.map((o,i) =>
+    `<button class="option-btn" onclick="answer(${i})">
+      <span class="letter">${'ABCD'[i]}</span>
+      <span class="opt-text">${o.text}</span>
+    </button>`
+  ).join('');
+
+  ct.innerHTML = `
+    <div class="student-tag"><span class="dot"></span>${stu.name} · ${stu.curso}</div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="progress-info">
+      <span>Pregunta ${cur+1} de ${qs.length}</span>
+      <span>${sc} acierto${sc!==1?'s':''}</span>
+    </div>
+    <div class="question-card">
+      <span class="q-type">Pregunta ${cur+1}</span>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHTML}</div>
+      <div id="fb"></div>
+      <button class="next-btn" id="nb" onclick="nextQuestion()">${cur+1 === qs.length ? 'Ver resultados →' : 'Siguiente →'}</button>
+    </div>`;
+}
+
+function answer(idx){
+  const q = qs[cur];
+  const shuffled = q._shuffled;
+  const correctIdx = shuffled.findIndex(o => o.isCorrect);
+  const ok = idx === correctIdx;
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.classList.add('disabled'));
+  buttons[correctIdx].classList.add('correct');
+  if(!ok) buttons[idx].classList.add('wrong');
+  tp++;
+  if(ok) sc++;
+  lg.push({
+    q: q.q,
+    ok,
+    given: shuffled[idx].text,
+    correct: shuffled[correctIdx].text,
+    exp: q.e
+  });
+  showFeedback(ok, q.e);
+}
+
+function showFeedback(ok, exp){
+  document.getElementById('fb').innerHTML = `
+    <div class="feedback ${ok?'fb-correct':'fb-wrong'}">
+      <strong>${ok?'✓ ¡Correcto!':'✗ Incorrecto'}</strong>
+      ${exp}
+    </div>`;
+  document.getElementById('nb').style.display = 'block';
+}
+
+function nextQuestion(){cur++;showQuestion()}
+
+// ═══════════════════════════════════════════════════════════════
+//  PANTALLA DE RESULTADOS
+// ═══════════════════════════════════════════════════════════════
+async function finish(){
+  const pct = Math.round(sc/tp*100);
+  const nota = (pct/10).toFixed(1);
+  const now = new Date();
+  const ds = now.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const entry = {name:stu.name, email:stu.email, curso:stu.curso, score:sc, tp, pct, nota:parseFloat(nota), date:ds, log:lg};
+  saveResult(entry);
+
+  let gradeColor = '', gradeLabel = '';
+  if(pct >= 90){gradeColor = 'var(--correct)'; gradeLabel = 'Sobresaliente'}
+  else if(pct >= 70){gradeColor = 'var(--info)'; gradeLabel = 'Notable'}
+  else if(pct >= 50){gradeColor = 'var(--gold)'; gradeLabel = 'Suficiente'}
+  else{gradeColor = 'var(--wrong)'; gradeLabel = 'Necesitas repasar'}
+
+  let review = '';
+  lg.forEach((e,i) => {
+    const cls = e.ok ? 'rev-correct' : 'rev-wrong';
+    const detail = e.ok
+      ? `<span class="ok">✓ ${e.given}</span><span class="exp">${e.exp}</span>`
+      : `<span class="ko">✗ Tu respuesta: ${e.given}</span><br><span class="ok">✓ Correcta: ${e.correct}</span><span class="exp">${e.exp}</span>`;
+    review += `
+      <div class="review-item ${cls}">
+        <div class="rev-q">${i+1}. ${e.q}</div>
+        <div class="rev-detail">${detail}</div>
+      </div>`;
+  });
+
+  ct.innerHTML = `
+    <div class="results">
+      <div class="student-tag"><span class="dot"></span>${stu.name} · ${stu.curso}</div>
+      <h2>Resultados del examen</h2>
+      <div class="score-circle" style="border-color:${gradeColor}">
+        <span class="big" style="color:${gradeColor}">${pct}%</span>
+        <span class="label">de aciertos</span>
+      </div>
+      <p class="results-grade" style="color:${gradeColor}">${gradeLabel}</p>
+      <div class="results-details">
+        <div class="result-stat"><div class="num" style="color:var(--correct)">${sc}</div><div class="lbl">Aciertos</div></div>
+        <div class="result-stat"><div class="num" style="color:var(--wrong)">${tp-sc}</div><div class="lbl">Errores</div></div>
+        <div class="result-stat"><div class="num">${tp}</div><div class="lbl">Total</div></div>
+        <div class="result-stat"><div class="num" style="color:${gradeColor}">${nota}</div><div class="lbl">Nota /10</div></div>
+      </div>
+      <div id="ss" class="sync-status sync-pending">⏳ Enviando resultados al profesor...</div>
+      <br>
+      <button class="restart-btn" onclick="showLogin('alumno')">Volver a empezar</button>
+      <div class="review-section">
+        <h3>Revisión de respuestas</h3>
+        ${review}
+      </div>
+    </div>`;
+
+  const r = await sendToGoogleSheets(entry);
+  const ss = document.getElementById('ss');
+  if(r === 'ok'){ss.className = 'sync-status sync-ok'; ss.textContent = '✓ Resultados enviados al profesor'}
+  else if(r === 'no-url'){ss.className = 'sync-status sync-pending'; ss.textContent = 'ℹ Guardado local (Google Sheets no configurado)'}
+  else{ss.className = 'sync-status sync-fail'; ss.textContent = '⚠ Error de envío. Guardado localmente.'}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  PANEL DEL PROFESOR
+// ═══════════════════════════════════════════════════════════════
+function showTeacherPanel(){
+  const res = getResults().sort((a,b) => b.nota - a.nota || a.name.localeCompare(b.name));
+  let rows = '';
+  res.forEach((r,i) => {
+    let posClass = '';
+    if(i === 0) posClass = 'rank-gold';
+    else if(i === 1) posClass = 'rank-silver';
+    else if(i === 2) posClass = 'rank-bronze';
+    rows += `
+      <tr>
+        <td class="rank-pos ${posClass}">${i+1}</td>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.curso}</td>
+        <td>${r.email}</td>
+        <td class="rank-score">${r.nota}/10</td>
+        <td>${r.score}/${r.tp}</td>
+        <td>${r.pct}%</td>
+        <td>${r.date}</td>
+      </tr>`;
+  });
+  if(!res.length) rows = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-muted)">Sin resultados locales todavía.<br>Los resultados centralizados están en tu Google Sheets.</td></tr>`;
+
+  ct.innerHTML = `
+    <div class="ranking-section">
+      <h3>Panel del profesor</h3>
+      <p class="panel-sub">Datos guardados localmente. Los centralizados están en tu <strong>Google Sheets</strong>.</p>
+      <div class="ranking-table-wrap">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Alumno/a</th><th>Curso</th><th>Correo</th>
+              <th>Nota</th><th>Aciertos</th><th>%</th><th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      ${res.length ? `
+        <div style="text-align:center">
+          <button class="excel-btn" onclick="downloadExcel()">📊 Descargar Excel</button>
+          <button class="excel-btn" onclick="if(confirm('¿Borrar todos los datos locales? Esta acción no se puede deshacer.')){localStorage.removeItem(STORAGE_KEY);showTeacherPanel()}" style="border-color:var(--wrong);color:var(--wrong);margin-left:.5rem">🗑 Borrar datos</button>
+        </div>` : ''
+      }
+      <div style="text-align:center;margin-top:1.2rem">
+        <button class="restart-btn" onclick="showLogin('alumno')">← Volver al login</button>
+      </div>
+    </div>`;
+}
+
+function downloadExcel(){
+  const res = getResults().sort((a,b) => b.nota - a.nota);
+  const data = [
+    ['RESULTADOS EXAMEN — Ética e Identidad Personal — IES Alquipir'],
+    [''],
+    ['#','Alumno/a','Curso','Correo','Nota','Aciertos','Total','%','Fecha']
+  ];
+  res.forEach((r,i) => data.push([i+1, r.name, r.curso, r.email, r.nota, r.score, r.tp, r.pct+'%', r.date]));
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:5},{wch:28},{wch:30},{wch:32},{wch:6},{wch:9},{wch:6},{wch:6},{wch:18}];
+  ws['!merges'] = [{s:{r:0,c:0}, e:{r:0,c:8}}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Resultados');
+  XLSX.writeFile(wb, 'Resultados_Etica_Identidad.xlsx');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ENVÍO A GOOGLE SHEETS (Apps Script)
+// ═══════════════════════════════════════════════════════════════
+async function sendToGoogleSheets(entry){
+  if(!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PEGA_AQUI')) return 'no-url';
+  try{
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type':'text/plain'},
+      body: JSON.stringify({
+        fecha: entry.date,
+        nombre: entry.name,
+        curso: entry.curso,
+        correo: entry.email,
+        nota: entry.nota,
+        aciertos: entry.score,
+        total: entry.tp,
+        porcentaje: entry.pct
+      })
+    });
+    return 'ok';
+  }catch{return 'error'}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ARRANQUE
+// ═══════════════════════════════════════════════════════════════
+showLogin('alumno');
+</script>
+</body>
+</html>
